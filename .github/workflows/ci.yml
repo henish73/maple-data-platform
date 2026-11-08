@@ -1,0 +1,37 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev,dbt]"
+      - name: Lint (ruff + sqlfluff)
+        run: |
+          ruff check .
+          sqlfluff lint dbt/models dbt/tests warehouse/sql --dialect duckdb
+      - name: Unit tests
+        run: pytest -q
+      - name: Load committed sample data (no network)
+        run: python -m maple_ingest.cli load-sample
+      - name: Raw data quality checks
+        run: python -m maple_ingest.cli quality
+      - name: dbt build (DuckDB)
+        run: cd dbt && dbt build --profiles-dir .
+      - name: dbt docs
+        run: cd dbt && dbt docs generate --profiles-dir .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs
+          path: |
+            dbt/target/index.html
+            dbt/target/manifest.json
+            dbt/target/catalog.json
