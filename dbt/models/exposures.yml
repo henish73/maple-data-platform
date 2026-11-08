@@ -1,0 +1,13 @@
+version: 2
+
+exposures:
+  - name: maple_streamlit_dashboard
+    type: dashboard
+    maturity: medium
+    description: Streamlit dashboard over the marts (dashboard/app.py).
+    owner:
+      name: Henish Patel
+    depends_on:
+      - ref('mart_affordability')
+      - ref('mart_toronto_activity')
+      - ref('fct_labour_monthly')

@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension, day grain, 2005-2027.
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
+      - name: date_key
+        tests: [unique, not_null]
+  - name: dim_geography
+    description: Canada, provinces and the six focus CMAs. Built from the cma_crosswalk seed.
+    columns:
+      - name: geography_key
+        tests: [unique, not_null]
+      - name: geo_name
+        tests: [unique, not_null]
+      - name: geo_level
+        tests:
+          - accepted_values:
+              values: [CMA, Province, Country]
+  - name: fct_rent_annual
+    description: "Grain: CMA x year x unit type. Annual CMHC October survey, apartments and rows (3+ units)."
+    columns:
+      - name: geography_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_geography'), field: geography_key}
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [geography_key, year, unit_type]
+  - name: fct_labour_monthly
+    description: "Grain: geography x month (seasonally adjusted LFS 3-month moving average)."
+    columns:
+      - name: geography_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_geography'), field: geography_key}
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [geography_key, month_start]
+  - name: fct_earnings_monthly
+    description: "Grain: province x month. Average weekly earnings, all employees (income proxy)."
+    columns:
+      - name: geography_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_geography'), field: geography_key}
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [geography_key, month_start]
+  - name: fct_housing_starts_monthly
+    description: "Grain: province x month. CMHC starts, under construction, completions."
+    columns:
+      - name: geography_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_geography'), field: geography_key}
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [geography_key, month_start]
+  - name: fct_building_permits
+    description: "Grain: one Toronto New Building permit (original revision)."
+    columns:
+      - name: permit_num
+        tests: [unique, not_null]
+  - name: fct_policy_rate_daily
+    description: "Grain: business day."
+    columns:
+      - name: date_day
+        tests:
+          - unique
+          - relationships: {to: ref('dim_date'), field: date_day}
+  - name: mart_affordability
+    description: >
+      Rent-to-income proxy per CMA-year with YoY change, 3-year rolling average,
+      5-year change, rank and NTILE. Income is provincial average weekly earnings.
+    columns:
+      - name: rent_to_income_pct
+        tests: [not_null]
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [cma_name, year]
+  - name: mart_toronto_activity
+    description: "Monthly Toronto new-building permits vs policy rate and Ontario housing starts."
+    columns:
+      - name: month_start
+        tests: [unique, not_null]

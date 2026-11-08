@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw layer loaded by the Python ingestion package (maple_ingest). One row per source
+      record per load_date; reruns of the same load_date replace that partition.
+    schema: raw
+    loaded_at_field: "cast(_load_date as timestamp)"
+    freshness:
+      warn_after: {count: 8, period: day}
+      error_after: {count: 40, period: day}
+    tables:
+      - name: boc_policy_rate
+        description: Bank of Canada target overnight rate (Valet V39079), business daily.
+      - name: statcan_lfs_cma
+        description: StatCan 14-10-0380-01 Labour Force Survey 3-month moving average by CMA.
+      - name: statcan_rent
+        description: StatCan 34-10-0133-01 CMHC average rents (annual October survey).
+      - name: statcan_housing_starts
+        description: StatCan 34-10-0135-01 CMHC starts, under construction and completions.
+      - name: statcan_earnings
+        description: StatCan 14-10-0222-01 SEPH employment and average earnings by province.
+      - name: toronto_permits
+        description: City of Toronto active building permits, PERMIT_TYPE = New Building.

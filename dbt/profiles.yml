@@ -1,0 +1,25 @@
+# Targets: dev (DuckDB, default, used in CI), pg (Postgres, optional), prod (BigQuery, config only).
+# No credentials live in this file; Postgres reads env vars, BigQuery uses ADC / a keyfile path env var.
+maple:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('MAPLE_DB_PATH', '../data/warehouse/maple.duckdb') }}"
+      threads: 4
+    pg:
+      type: postgres
+      host: "{{ env_var('PG_HOST', 'localhost') }}"
+      port: "{{ env_var('PG_PORT', '5433') | as_number }}"
+      user: "{{ env_var('PG_USER', 'postgres') }}"
+      password: "{{ env_var('PG_PASSWORD', '') }}"
+      dbname: "{{ env_var('PG_DBNAME', 'maple') }}"
+      schema: analytics
+      threads: 4
+    prod:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('BQ_PROJECT', 'your-gcp-project') }}"
+      dataset: maple
+      keyfile: "{{ env_var('BQ_KEYFILE', '') }}"
+      threads: 4

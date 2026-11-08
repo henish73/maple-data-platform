@@ -1,0 +1,13 @@
+geo_name,geo_level,cma_name,province_name
+"Toronto, Ontario",CMA,Toronto,Ontario
+"Ottawa-Gatineau, Ontario/Quebec",CMA,Ottawa-Gatineau,Ontario
+"Montréal, Quebec",CMA,Montréal,Quebec
+"Vancouver, British Columbia",CMA,Vancouver,British Columbia
+"Calgary, Alberta",CMA,Calgary,Alberta
+"Halifax, Nova Scotia",CMA,Halifax,Nova Scotia
+Ontario,Province,,Ontario
+Quebec,Province,,Quebec
+British Columbia,Province,,British Columbia
+Alberta,Province,,Alberta
+Nova Scotia,Province,,Nova Scotia
+Canada,Country,,Canada

@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_boc__policy_rate
+    description: Bank of Canada overnight target rate, one row per business day (latest load).
+    columns:
+      - name: obs_date
+        tests: [unique, not_null]
+      - name: policy_rate_pct
+        tests: [not_null]
+  - name: stg_statcan__lfs
+    description: LFS 3-month moving average by CMA and Canada.
+    columns:
+      - name: vector_id
+        tests: [not_null]
+      - name: ref_month
+        tests: [not_null]
+      - name: geo_name
+        tests:
+          - not_null
+      - name: characteristic
+        tests:
+          - accepted_values:
+              values: [Population, Labour force, Employment, Unemployment, Unemployment rate, Participation rate, Employment rate]
+      - name: data_type
+        tests:
+          - accepted_values:
+              values: [Seasonally adjusted, Unadjusted]
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [ref_month, geo_name, characteristic, data_type]
+  - name: stg_statcan__rent
+    description: CMHC average rents by CMA, structure and unit type (annual).
+    columns:
+      - name: ref_year
+        tests: [not_null]
+      - name: unit_type
+        tests:
+          - accepted_values:
+              values: [Bachelor units, One bedroom units, Two bedroom units, Three bedroom units]
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [ref_year, geo_name, structure_type, unit_type]
+  - name: stg_statcan__housing_starts
+    columns:
+      - name: measure
+        tests:
+          - accepted_values:
+              values: [Housing starts, Housing under construction, Housing completions]
+      - name: seasonal_adjustment
+        tests:
+          - accepted_values:
+              values: [Unadjusted, Seasonally adjusted at annual rates]
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [ref_month, geo_name, measure, unit_type, seasonal_adjustment]
+  - name: stg_statcan__earnings
+    columns:
+      - name: vector_id
+        tests: [not_null]
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [ref_month, geo_name, measure]
+  - name: stg_toronto__permits
+    columns:
+      - name: permit_num
+        tests: [not_null]
+    tests:
+      - dbt_utils_free_unique_combo:
+          columns: [permit_num, revision_num]
