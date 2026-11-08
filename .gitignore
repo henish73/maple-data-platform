@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/raw/
+data/warehouse/
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+.pytest_cache/
+.ruff_cache/
+*.duckdb
+*.duckdb.wal
+.dagster_home/
+*.egg-info/

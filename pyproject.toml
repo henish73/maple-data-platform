@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maple-ingest"
+version = "0.1.0"
+description = "Ingestion, contracts and quality checks for the Maple Data Platform"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.1", "pandas>=2.2", "pyarrow>=16", "pandera>=0.20", "httpx>=0.27", "pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "sqlfluff>=3.0", "tabulate"]
+dbt = ["dbt-duckdb>=1.9"]
+dash = ["streamlit>=1.38", "plotly>=5.22"]
+orchestration = ["dagster>=1.8", "dagster-webserver", "dagster-dbt"]
+pg = ["psycopg2-binary", "dbt-postgres"]
+
+[project.scripts]
+maple = "maple_ingest.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.sqlfluff.core]
+dialect = "duckdb"
+rules = "CP01,CP02,CP04,CP05,LT12,LT13,AL04,AL08,AM01,ST02,ST03,ST08,RF03"
+max_line_length = 120
+
+[tool.sqlfluff.templater.jinja]
+load_macros_from_path = "dbt/macros"

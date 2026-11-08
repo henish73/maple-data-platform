@@ -1,0 +1,4 @@
+"REF_DATE","GEO","DGUID","Type of structure","Type of unit","UOM","UOM_ID","SCALAR_FACTOR","SCALAR_ID","VECTOR","COORDINATE","VALUE","STATUS","SYMBOL","TERMINATED","DECIMALS"
+"2024","Toronto, Ontario","2011S0503535","Row and apartment structures of three units and over","Two bedroom units","Dollars","81","units","0","v1","1.1.1","1972","","","","0"
+"2024","Bay Roberts, Newfoundland and Labrador","2011S0504005","Row and apartment structures of three units and over","Two bedroom units","Dollars","81","units","0","v2","2.1.1","900","","","","0"
+"2023","Halifax, Nova Scotia","2011S0503205","Row and apartment structures of three units and over","One bedroom units","Dollars","81","units","0","v3","3.1.1","..","..","","","0"
