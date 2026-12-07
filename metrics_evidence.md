@@ -11,6 +11,7 @@ How each number in public text was measured. Public Canadian data only. Run on a
 | Quality gate blocks dbt | `tests/test_quality_gate.py::test_failed_check_blocks_dbt` | a forced failed check ends the run as failed and no staging or marts asset is materialized |
 | Every staging model depends on the check | `tests/test_quality_gate.py::test_every_staging_model_depends_on_quality_check` | passes for all 6 staging assets |
 
+| Dashboard screenshot | `streamlit run dashboard/app.py`, headless Chrome, 1280 px wide | `docs/images/dashboard.png`, built from the committed sample snapshot (public StatCan, CMHC, Bank of Canada, City of Toronto data) |
+
 ## Not verified
 - The 24 Dagster assets and the live download (`make ingest`): not re-run on 2026-12-06 (offline).
-- Dashboard screenshot: not taken yet.

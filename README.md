@@ -71,6 +71,8 @@ flowchart LR
   CI -. verifies .-> dbt
 ```
 
+![Streamlit dashboard: rent as a share of income by city, 2015 to 2025](docs/images/dashboard.png)
+
 More detail: [`docs/architecture.md`](docs/architecture.md) (layers and ER diagram), [`docs/decisions/0001-grain.md`](docs/decisions/0001-grain.md) (grain ADR), [`docs/data_quality.md`](docs/data_quality.md), [`docs/runbook.md`](docs/runbook.md).
 
 ## Tools
