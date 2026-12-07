@@ -12,6 +12,8 @@ How each number in public text was measured. Public Canadian data only. Run on a
 | Every staging model depends on the check | `tests/test_quality_gate.py::test_every_staging_model_depends_on_quality_check` | passes for all 6 staging assets |
 
 | Dashboard screenshot | `streamlit run dashboard/app.py`, headless Chrome, 1280 px wide | `docs/images/dashboard.png`, built from the committed sample snapshot (public StatCan, CMHC, Bank of Canada, City of Toronto data) |
+| Airflow DAG local run | `airflow dags test maple_daily 2026-12-06 --conf '{"mode": "sample"}'` in `apache/airflow:2.10.5-python3.11` (Docker), clean clone of branch `feat/claude-code-T-0060-airflow-dag` | 8 tasks ran in order (6 ingests, `raw_quality_checks`, `dbt_build`); `dbt_build` printed `PASS=69 WARN=0 ERROR=0 TOTAL=70`; `DagRun ... state=success` |
 
 ## Not verified
+- Airflow gate on a failing check: not run. Only the passing run is recorded.
 - The 24 Dagster assets and the live download (`make ingest`): not re-run on 2026-12-06 (offline).
