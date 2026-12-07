@@ -63,7 +63,7 @@ flowchart LR
   S[Streamlit dashboard]
   CI[GitHub Actions<br/>ruff, sqlfluff, pytest,<br/>dbt build on sample data]
   A1 & A2 & A3 --> B1
-  B3 --> Q1 --> D1
+  B3 --> Q1 -- "blocks dbt on failure (Dagster)" --> D1
   D2 --> Q2
   D2 --> S
   O -. orchestrates .-> B1
@@ -83,7 +83,7 @@ More detail: [`docs/architecture.md`](docs/architecture.md) (layers and ER diagr
 | dbt-core + dbt-duckdb | Staging and marts, 52 data tests, freshness, docs, exposure |
 | Dagster + dagster-dbt | Asset graph raw -> staging -> marts, schedule, retries, failure sensor |
 | Streamlit + Plotly | Dashboard over the marts |
-| pytest, ruff, sqlfluff | 10 unit tests, Python and SQL linting |
+| pytest, ruff, sqlfluff | 12 tests (including the quality-gate tests), Python and SQL linting |
 | GitHub Actions | Lint, tests, load sample data, quality checks, `dbt build`, `dbt docs` |
 | Postgres 16 (compose file) and BigQuery (profile) | Configured targets, **not run/verified** here |
 
@@ -100,7 +100,7 @@ make dagster                                        # http://localhost:3000
 
 No network? `make sample quality dbt-build` loads the committed snapshot in `sample_data/` (about 460 KB of Parquet) instead. Windows without `make`: run the commands in the Makefile directly (`python -m maple_ingest.cli ingest`, then `cd dbt && dbt build --profiles-dir .`).
 
-Verified results of a real run (2026-11-08): ingest loaded 3,077 / 28,476 / 4,992 / 56,546 / 47,432 / 2,718 rows into the six raw tables; 13/13 raw checks passed; `dbt build` PASS=69 (10 table models, 6 views, 1 seed, 52 tests); `pytest` 10 passed; the Dagster in-process run materialised 24 assets successfully.
+Verified results of a real run (2026-11-08): ingest loaded 3,077 / 28,476 / 4,992 / 56,546 / 47,432 / 2,718 rows into the six raw tables; 13/13 raw checks passed; `dbt build` PASS=69 (10 table models, 6 views, 1 seed, 52 tests); `pytest` 10 passed; the Dagster in-process run materialised 24 assets successfully. Re-run on a clean clone on 2026-12-06 with the quality gate added: 13/13 checks, `dbt build` PASS=69, `pytest` 12 passed (see `metrics_evidence.md`).
 
 ## Data sources and licences
 
@@ -116,7 +116,7 @@ Star schema: `dim_date`, `dim_geography` and six facts (`fct_rent_annual`, `fct_
 
 ## Orchestration
 
-`orchestration/maple_dagster/definitions.py`: six raw assets (each retried up to 3 times, 30 s delay), a quality asset that fails the run on any failed expectation, dbt assets from the manifest, a daily 06:00 America/Toronto schedule, and a `run_failure_sensor` that appends to `logs/alerts.log`. Reruns replace the same `load_date` partition, so they are idempotent.
+`orchestration/maple_dagster/definitions.py`: six raw assets (each retried up to 3 times, 30 s delay), a quality asset that fails the run on any failed expectation, dbt assets from the manifest (every staging model depends on the quality asset through a custom translator, so a failed check stops dbt; `tests/test_quality_gate.py` forces a failure and asserts no dbt asset runs), a daily 06:00 America/Toronto schedule, and a `run_failure_sensor` that appends to `logs/alerts.log`. Reruns replace the same `load_date` partition, so they are idempotent.
 
 ## Limitations (honest scope)
 
