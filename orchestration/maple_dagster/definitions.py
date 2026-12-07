@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 import dagster as dg
-from dagster_dbt import DbtCliResource, DbtProject, dbt_assets
+from dagster_dbt import DagsterDbtTranslator, DbtCliResource, DbtProject, dbt_assets
 
 from maple_ingest import cli, loaders, quality
 
@@ -48,7 +48,24 @@ def raw_quality_checks() -> dg.MaterializeResult:
     return dg.MaterializeResult(metadata={"checks_passed": len(results)})
 
 
-@dbt_assets(manifest=dbt_project.manifest_path)
+QUALITY_GATE_KEY = dg.AssetKey("raw_quality_checks")
+
+
+class GatedDbtTranslator(DagsterDbtTranslator):
+    """Make every dbt node that reads a raw source also depend on raw_quality_checks.
+
+    Without this, staging models depend on the raw tables directly and dbt would run
+    even when the quality check fails. With it, a failed check blocks all of dbt.
+    """
+
+    def get_asset_spec(self, manifest, unique_id, project):
+        spec = super().get_asset_spec(manifest, unique_id, project)
+        if any(dep.asset_key.path[:1] == ["raw"] for dep in spec.deps):
+            spec = spec.merge_attributes(deps=[QUALITY_GATE_KEY])
+        return spec
+
+
+@dbt_assets(manifest=dbt_project.manifest_path, dagster_dbt_translator=GatedDbtTranslator())
 def maple_dbt_assets(context: dg.AssetExecutionContext, dbt: DbtCliResource):
     yield from dbt.cli(["build"], context=context).stream()
 
