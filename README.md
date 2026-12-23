@@ -1,6 +1,6 @@
 # Maple Data Platform
 
-[![ci](https://github.com/henish73/maple-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/henish73/maple-data-platform/actions/workflows/ci.yml) ![licence](https://img.shields.io/badge/licence-MIT-blue)
+![ci](https://img.shields.io/badge/ci-github%20actions-lightgrey) ![licence](https://img.shields.io/badge/licence-MIT-blue)
 
 Live page: https://henishp.com/data/maple/
 
