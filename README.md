@@ -1,6 +1,8 @@
 # Maple Data Platform
 
-![ci](https://img.shields.io/badge/ci-github%20actions-lightgrey) ![licence](https://img.shields.io/badge/licence-MIT-blue)
+[![ci](https://github.com/henish73/maple-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/henish73/maple-data-platform/actions/workflows/ci.yml) ![licence](https://img.shields.io/badge/licence-MIT-blue)
+
+Live page: https://henishp.com/data/maple/
 
 **An end-to-end analytics platform on public Canadian data: Python ingestion with schema contracts, a DuckDB warehouse, a tested and documented dbt star schema, Dagster orchestration, raw-layer data-quality checks, CI, and a Streamlit dashboard.** Open-source portfolio project (not a production system).
 
