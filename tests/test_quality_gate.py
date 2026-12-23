@@ -8,9 +8,10 @@ pytest.importorskip("dagster")
 pytest.importorskip("dagster_dbt")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "orchestration"))
 
-import dagster as dg  # noqa: E402
-from maple_dagster import definitions as d  # noqa: E402
-from maple_ingest import quality  # noqa: E402
+import dagster as dg
+from maple_dagster import definitions as d
+
+from maple_ingest import quality
 
 
 def test_every_staging_model_depends_on_quality_check():

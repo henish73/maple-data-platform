@@ -13,6 +13,7 @@ Trigger from the CLI with a mode:
 
 from __future__ import annotations
 
+import itertools
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -81,7 +82,7 @@ def maple_daily():
     )
 
     ingest_tasks = [_ingest(n) for n in SOURCES]
-    for upstream, downstream in zip(ingest_tasks, ingest_tasks[1:]):
+    for upstream, downstream in itertools.pairwise(ingest_tasks):
         upstream >> downstream
     ingest_tasks[-1] >> raw_quality_checks() >> dbt_build
 
